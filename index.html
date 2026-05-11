@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dynamic MLM Tree</title>
+
+  <!-- Bootstrap -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Treant CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/treant-js/1.0/Treant.css"
+  />
+
+  <style>
+    body{
+      background:#f3f6fb;
+      font-family:Arial, sans-serif;
+      padding:30px;
+    }
+
+    h2{
+      text-align:center;
+      margin-bottom:30px;
+      font-weight:bold;
+    }
+
+    #tree{
+      width:100%;
+      overflow:auto;
+      padding:20px;
+    }
+
+    .Treant > .node{
+      border:none;
+      background:none;
+      padding:0;
+    }
+
+    .member-card{
+      width:190px;
+      background:#fff;
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+      border:2px solid #4f46e5;
+      box-shadow:0 4px 12px rgba(0,0,0,0.08);
+      transition:0.3s;
+    }
+
+    .member-card:hover{
+      transform:translateY(-5px);
+    }
+
+    .avatar{
+      width:60px;
+      height:60px;
+      border-radius:50%;
+      object-fit:cover;
+      border:3px solid #4f46e5;
+      margin-bottom:10px;
+    }
+
+    .name{
+      font-size:16px;
+      font-weight:bold;
+      color:#111827;
+    }
+
+    .role{
+      color:#6b7280;
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .income{
+      display:inline-block;
+      background:#ecfdf5;
+      color:#059669;
+      padding:4px 10px;
+      border-radius:20px;
+      font-size:13px;
+      font-weight:bold;
+    }
+  </style>
+
+  <style>
+/* for dark theme */
+    /* *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      background:#0f172a;
+      color:#fff;
+      font-family:Arial, sans-serif;
+      padding:30px;
+      min-height:100vh;
+    }
+
+    h2{
+      text-align:center;
+      margin-bottom:30px;
+      color:#fff;
+      font-weight:bold;
+    }
+
+    #tree{
+      width:100%;
+      overflow:auto;
+      padding:20px;
+    }
+
+    .Treant > .node{
+      border:none;
+      background:none;
+      padding:0;
+    }
+ 
+
+    .member-card{
+      width:220px;
+      background:#111827;
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:18px;
+      padding:18px;
+      text-align:center;
+      backdrop-filter:blur(10px);
+
+      box-shadow:
+        0 0 0 rgba(0,0,0,0),
+        0 10px 25px rgba(0,0,0,0.35);
+
+      transition:0.3s ease;
+      position:relative;
+    }
+
+    .member-card:hover{
+      transform:translateY(-6px);
+      box-shadow:
+        0 20px 35px rgba(0,0,0,0.45);
+    }
+
+    .member-card::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:4px;
+      border-radius:18px 18px 0 0;
+      background:linear-gradient(90deg,#7c3aed,#06b6d4);
+    }
+ 
+
+    .avatar{
+      width:72px;
+      height:72px;
+      border-radius:50%;
+      object-fit:cover;
+      border:3px solid #7c3aed;
+      margin-bottom:12px;
+    }
+ 
+
+    .name{
+      font-size:17px;
+      font-weight:bold;
+      color:#fff;
+      margin-bottom:4px;
+    }
+
+    .role{
+      color:#94a3b8;
+      font-size:13px;
+      margin-bottom:12px;
+    }
+
+    .income{
+      display:inline-block;
+      background:rgba(16,185,129,0.15);
+      color:#10b981;
+      padding:6px 12px;
+      border-radius:30px;
+      font-size:13px;
+      font-weight:bold;
+    }
+ 
+
+    .Treant .collapse-switch{
+      background:#7c3aed;
+      border:none;
+    }
+
+    .Treant .node,
+    .Treant .pseudo{
+      background:none;
+    }
+ 
+
+    svg path{
+      stroke:#475569 !important;
+    } */
+
+  </style>
+</head>
+<body>
+
+  <h2>🌳 MLM Team Tree View</h2>
+
+  <div id="tree"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.3.0/raphael.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/treant-js/1.0/Treant.min.js"></script>
+
+  <script>
+
+    /*
+    ========================================
+      EASY JSON DATA
+    ========================================
+    */
+
+    const teamData = {
+      name: "Admin",
+      role: "Top Leader",
+      income: "₹1,20,000",
+      image: "https://i.pravatar.cc/100?img=1",
+
+      children: [
+        {
+          name: "Rahul",
+          role: "Team Leader",
+          income: "₹45,000",
+          image: "https://i.pravatar.cc/100?img=2",
+
+          children: [
+            {
+              name: "Aman",
+              role: "Member",
+              income: "₹15,000",
+              image: "https://i.pravatar.cc/100?img=3"
+            },
+            {
+              name: "Priya",
+              role: "Member",
+              income: "₹12,000",
+              image: "https://i.pravatar.cc/100?img=4"
+            }
+          ]
+        },
+
+        {
+          name: "Neha",
+          role: "Team Leader",
+          income: "₹40,000",
+          image: "https://i.pravatar.cc/100?img=5",
+
+          children: [
+            {
+              name: "Rohit",
+              role: "Member",
+              income: "₹9,000",
+              image: "https://i.pravatar.cc/100?img=6"
+            },
+            {
+              name: "Simran",
+              role: "Member",
+              income: "₹11,000",
+              image: "https://i.pravatar.cc/100?img=7"
+            }
+          ]
+        }
+      ]
+    };
+
+
+    /*
+    ========================================
+      GENERATE CARD HTML
+    ========================================
+    */
+
+    function createCard(user) {
+      return `
+        <div class="member-card">
+          <img class="avatar" src="${user.image}">
+          <div class="name">${user.name}</div>
+          <div class="role">${user.role}</div>
+          <div class="income">${user.income}</div>
+        </div>
+      `;
+    }
+
+
+    /*
+    ========================================
+      CONVERT JSON → TREANT FORMAT
+    ========================================
+    */
+
+    function buildTree(user) {
+
+      let node = {
+        innerHTML: createCard(user)
+      };
+
+      if (user.children && user.children.length > 0) {
+        node.children = user.children.map(child => buildTree(child));
+      }
+
+      return node;
+    }
+
+
+    /*
+    ========================================
+      TREE CONFIG
+    ========================================
+    */
+
+    const chartConfig = {
+      chart: {
+        container: "#tree",
+        rootOrientation: "NORTH",
+        connectors: {
+          type: "step"
+        },
+        node: {
+          HTMLclass: "node"
+        }
+      },
+
+      nodeStructure: buildTree(teamData)
+    };
+
+
+    /*
+    ========================================
+      RENDER TREE
+    ========================================
+    */
+
+    new Treant(chartConfig);
+
+  </script>
+
+</body>
+</html>
